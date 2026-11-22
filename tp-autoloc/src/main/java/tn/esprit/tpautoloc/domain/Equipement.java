@@ -5,7 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -23,4 +24,7 @@ public class Equipement {
     private String libelle;
     @ManyToMany(mappedBy = "equipements")
     private Set<Vehicule> vehicules;
+    @ManyToMany
+    @JsonIgnoreProperties("vehicules")
+    private Set<Equipement> equipements = new HashSet<>();
 }

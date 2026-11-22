@@ -4,15 +4,24 @@ import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.tpautoloc.domain.Agence;
 import tn.esprit.tpautoloc.domain.Vehicule;
 import tn.esprit.tpautoloc.exception.ResourceNotFoundException;
+import tn.esprit.tpautoloc.repository.IAgenceRepository;
 import tn.esprit.tpautoloc.repository.IVehiculeRepository;
+import tn.esprit.tpautoloc.domain.Equipement;
+import tn.esprit.tpautoloc.repository.IEquipementRepository;
 
 @Service
 @RequiredArgsConstructor
 public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IAgenceRepository agenceRepository;
+
+
+    private final IEquipementRepository equipementRepository;
 
     @Override
     public Vehicule create(Vehicule entite) {
@@ -54,6 +63,49 @@ public class VehiculeServiceImpl implements IVehiculeService {
             throw new ResourceNotFoundException("Vehicule", id);
         }
         vehiculeRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
+        Vehicule vehicule = findById(idVehicule);
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
+
+        vehicule.setAgence(agence);                    // côté propriétaire
+        return vehiculeRepository.save(vehicule);
+    }
+    @Override
+    @Transactional
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+
+        boolean dejaInstalle = vehicule.getEquipements().stream()
+                .anyMatch(e -> e.getIdEquipement().equals(idEquipement));
+        if (dejaInstalle) {
+            throw new IllegalArgumentException(
+                    "Cet équipement est déjà installé sur ce véhicule");
+        }
+
+        vehicule.getEquipements().add(equipement);     // côté propriétaire
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+
+        boolean retire = vehicule.getEquipements()
+                .removeIf(e -> e.getIdEquipement().equals(idEquipement));
+        if (!retire) {
+            throw new IllegalArgumentException(
+                    "Cet équipement n'est pas installé sur ce véhicule");
+        }
+
+        return vehiculeRepository.save(vehicule);
     }
 
     private void verifier(Vehicule entite) {

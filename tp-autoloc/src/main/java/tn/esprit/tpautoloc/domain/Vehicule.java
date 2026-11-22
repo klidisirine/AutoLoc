@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import tn.esprit.tpautoloc.domain.enums.CategorieVehicule;
 import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
@@ -37,11 +38,12 @@ public class Vehicule {
 
     @Enumerated(EnumType.STRING)
     private StatutVehicule statut;
-    @ManyToOne
-    private Agence agence;
     @OneToMany(mappedBy = "vehicule")
     private Set<Reservation> reservations;
     @ManyToMany
     private Set<Equipement> equipements;
+    @ManyToOne
+    @JsonIgnoreProperties({"employes", "vehicules"})
+    private Agence agence;
 
 }

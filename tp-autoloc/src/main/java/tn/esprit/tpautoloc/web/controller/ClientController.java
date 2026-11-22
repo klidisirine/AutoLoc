@@ -14,34 +14,44 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tpautoloc.domain.Client;
 import tn.esprit.tpautoloc.service.IClientService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
+@Tag(name = "Gestion de client")
 @RequestMapping("/clients")
 @RequiredArgsConstructor
 public class ClientController {
 
     private final IClientService clientService;
+    @Operation(description = "lister clients")
 
     @GetMapping
     public List<Client> findAll() {
         return clientService.findAll();
     }
+    @Operation(description = "lister un seul client")
+
 
     @GetMapping("/{id}")
     public Client findById(@PathVariable Long id) {
         return clientService.findById(id);
     }
+    @Operation(description = "ajouter client")
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Client create(@RequestBody Client client) {
         return clientService.create(client);
     }
+    @Operation(description = "modifier clients")
 
     @PutMapping("/{id}")
     public Client update(@PathVariable Long id, @RequestBody Client client) {
         return clientService.update(id, client);
     }
+    @Operation(description = "supprimer client")
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
