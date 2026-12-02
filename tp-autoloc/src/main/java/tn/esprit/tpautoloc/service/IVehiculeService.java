@@ -1,7 +1,9 @@
 package tn.esprit.tpautoloc.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import tn.esprit.tpautoloc.domain.Vehicule;
+import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
 
 public interface IVehiculeService {
 
@@ -20,4 +22,9 @@ public interface IVehiculeService {
     Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
 
     Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement);
+    List<Vehicule> parMarque(String marque);
+    List<Vehicule> marqueContient(String texte);
+    List<Vehicule> tarifSuperieur(BigDecimal tarif);
+    List<Vehicule> parMarqueEtStatut(String marque, StatutVehicule statut);
+    List<Vehicule> disponiblesTriesParTarif();
 }

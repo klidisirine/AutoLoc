@@ -1,18 +1,12 @@
 package tn.esprit.tpautoloc.web.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tn.esprit.tpautoloc.domain.Vehicule;
+import tn.esprit.tpautoloc.domain.enums.StatutVehicule;
 import tn.esprit.tpautoloc.service.IVehiculeService;
 
 @RestController
@@ -63,5 +57,30 @@ public class VehiculeController {
     public Vehicule desaffecterEquipement(@PathVariable Long idVehicule,
                                           @PathVariable Long idEquipement) {
         return vehiculeService.desaffecterEquipement(idVehicule, idEquipement);
+    }
+    @GetMapping("/recherche/marque/{marque}")
+    public List<Vehicule> parMarque(@PathVariable String marque) {
+        return vehiculeService.parMarque(marque);
+    }
+
+    @GetMapping("/recherche/marque-contient")
+    public List<Vehicule> marqueContient(@RequestParam String texte) {
+        return vehiculeService.marqueContient(texte);
+    }
+
+    @GetMapping("/recherche/tarif-superieur")
+    public List<Vehicule> tarifSuperieur(@RequestParam BigDecimal tarif) {
+        return vehiculeService.tarifSuperieur(tarif);
+    }
+
+    @GetMapping("/recherche/marque-statut")
+    public List<Vehicule> parMarqueEtStatut(@RequestParam String marque,
+                                            @RequestParam StatutVehicule statut) {
+        return vehiculeService.parMarqueEtStatut(marque, statut);
+    }
+
+    @GetMapping("/recherche/disponibles-tries")
+    public List<Vehicule> disponiblesTriesParTarif() {
+        return vehiculeService.disponiblesTriesParTarif();
     }
 }

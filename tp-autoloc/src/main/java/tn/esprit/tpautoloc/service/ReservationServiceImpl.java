@@ -1,18 +1,21 @@
 package tn.esprit.tpautoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.tpautoloc.domain.Reservation;
 import tn.esprit.tpautoloc.exception.ResourceNotFoundException;
 import tn.esprit.tpautoloc.repository.IReservationRepository;
+import tn.esprit.tpautoloc.dto.ReservationResponseDto;
+import tn.esprit.tpautoloc.mapper.ReservationMapper;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
-
+    private final ReservationMapper reservationMapper;
     @Override
     public Reservation create(Reservation entite) {
         if (entite.getIdReservation() != null) {
@@ -58,5 +61,20 @@ public class ReservationServiceImpl implements IReservationService {
             throw new IllegalArgumentException(
                     "La date de fin ne peut pas précéder la date de début");
         }
+    }
+    @Override
+    public List<ReservationResponseDto> consulterToutes() {
+        List<Reservation> reservations = reservationRepository.findAll();
+        return reservationMapper.toResponseDtoList(reservations);
+    }
+
+    @Override
+    public List<ReservationResponseDto> consulterParClient(Long idClient) {
+        List<Reservation> reservations = reservationRepository.findByClientIdClient(idClient);
+        return reservationMapper.toResponseDtoList(reservations);
+    }
+    @Override
+    public List<Reservation> debutApres(LocalDate date) {  // implémentation
+        return reservationRepository.findByDateDebutAfter(date);
     }
 }

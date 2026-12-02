@@ -1,4 +1,3 @@
 package tn.esprit.tpautoloc.dto;
 
-public class ClientResponseDto {
-}
+public record ClientResponseDto(Long id, String nom, String prenom, String telephone) {}
